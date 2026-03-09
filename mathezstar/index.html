@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathEzstar — EzestarEduTech AI Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a5c2a;
+    --green-mid: #2d8a45;
+    --gold: #FFD700;
+    --white: #ffffff;
+    --text-dark: #1a2e1a;
+    --text-mid: #3a5a3a;
+    --shadow: 0 4px 24px rgba(26,92,42,0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #e8f5e9 0%, #fffdf4 60%, #fff8e1 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  .header { width: 100%; background: linear-gradient(90deg, var(--green-dark), var(--green-mid)); padding: 14px 20px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 12px rgba(26,92,42,0.18); }
+  .logo-badge { width: 48px; height: 48px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; color: var(--green-dark); flex-shrink: 0; }
+  .header-text h1 { font-family: 'Baloo 2', cursive; font-size: 1.25rem; color: white; font-weight: 800; }
+  .header-text p { font-size: 0.78rem; color: #b7f0c8; font-weight: 600; }
+  .mode-bar { width: 100%; max-width: 600px; padding: 12px 16px 0; }
+  .mode-label { font-size: 0.8rem; font-weight: 700; color: var(--green-dark); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .mode-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mode-btn { padding: 7px 14px; border-radius: 20px; border: 2px solid transparent; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; }
+  .mode-btn.age7 { background: #e8f5e9; color: #1a5c2a; border-color: #4caf6e; }
+  .mode-btn.age10 { background: #fff8e1; color: #b8860b; border-color: #FFD700; }
+  .mode-btn.age15 { background: #fce4ec; color: #c62828; border-color: #ef9a9a; }
+  .mode-btn.active.age7 { background: #1a5c2a; color: white; }
+  .mode-btn.active.age10 { background: #b8860b; color: white; }
+  .mode-btn.active.age15 { background: #c62828; color: white; }
+  .chat-container { width: 100%; max-width: 600px; flex: 1; display: flex; flex-direction: column; padding: 12px 16px; gap: 12px; }
+  .messages { display: flex; flex-direction: column; gap: 14px; flex: 1; overflow-y: auto; max-height: calc(100vh - 300px); padding-right: 4px; }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-thumb { background: #c8e6c9; border-radius: 4px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; flex-shrink: 0; }
+  .avatar.bot { background: var(--gold); color: var(--green-dark); font-family: 'Baloo 2', cursive; }
+  .avatar.user-av { background: var(--green-mid); color: white; }
+  .bubble { max-width: 78%; padding: 12px 16px; border-radius: 18px; font-size: 0.92rem; line-height: 1.7; box-shadow: var(--shadow); }
+  .bubble.bot { background: white; color: var(--text-dark); border-bottom-left-radius: 4px; border: 1px solid #e0f0e0; }
+  .bubble.user { background: linear-gradient(135deg, var(--green-dark), var(--green-mid)); color: white; border-bottom-right-radius: 4px; }
+  .bubble strong { color: var(--green-dark); }
+  .bubble.user strong { color: var(--gold); }
+  .thinking { display: flex; gap: 5px; align-items: center; padding: 14px 18px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-mid); animation: bounce 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
+  .suggestions { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px; max-width: 600px; width: 100%; }
+  .suggestion-chip { padding: 7px 14px; background: white; border: 1.5px solid #c8e6c9; border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: var(--green-dark); cursor: pointer; transition: all 0.2s; font-family: 'Nunito', sans-serif; }
+  .suggestion-chip:hover { background: var(--green-dark); color: white; border-color: var(--green-dark); transform: translateY(-1px); }
+  .input-area { width: 100%; max-width: 600px; padding: 12px 16px 20px; }
+  .input-row { display: flex; gap: 10px; align-items: center; background: white; border-radius: 28px; padding: 8px 8px 8px 18px; box-shadow: 0 4px 20px rgba(26,92,42,0.12); border: 2px solid #c8e6c9; transition: border-color 0.2s; }
+  .input-row:focus-within { border-color: var(--green-mid); }
+  #userInput { flex: 1; border: none; outline: none; font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: var(--text-dark); background: transparent; resize: none; max-height: 100px; }
+  #userInput::placeholder { color: #aaa; }
+  .send-btn { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--green-dark), var(--green-mid)); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s; flex-shrink: 0; }
+  .send-btn:hover { transform: scale(1.08); }
+  .send-btn svg { width: 20px; height: 20px; fill: white; }
+  .powered { font-size: 0.72rem; color: #aaa; text-align: center; padding-bottom: 8px; font-weight: 600; }
+  .welcome-card { background: white; border-radius: 20px; padding: 20px; box-shadow: var(--shadow); border: 1px solid #e0f0e0; text-align: center; }
+  .welcome-card .ez-logo { width: 64px; height: 64px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-size: 1.6rem; font-weight: 800; color: var(--green-dark); margin: 0 auto 12px; }
+  .welcome-card h2 { font-family: 'Baloo 2', cursive; color: var(--green-dark); font-size: 1.2rem; margin-bottom: 6px; }
+  .welcome-card p { font-size: 0.88rem; color: var(--text-mid); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-badge">Ez★</div>
+  <div class="header-text">
+    <h1>MathEzstar</h1>
+    <p>Powered by EzestarEduTech 🇳🇬</p>
+  </div>
+</div>
+
+<div class="mode-bar">
+  <div class="mode-label">🎓 Explain Like My Teacher — Choose Your Level:</div>
+  <div class="mode-buttons">
+    <button class="mode-btn age7 active" onclick="setMode('7')">🟢 Age 7 — Super Simple</button>
+    <button class="mode-btn age10" onclick="setMode('10')">🟡 Age 10 — Everyday Examples</button>
+    <button class="mode-btn age15" onclick="setMode('15')">🔴 Age 15 — Exam Ready</button>
+  </div>
+</div>
+
+<div class="chat-container">
+  <div class="messages" id="messages">
+    <div class="welcome-card">
+      <div class="ez-logo">Ez★</div>
+      <h2>Hi! I'm EzestarEduTech!</h2>
+      <p>Your friendly AI Math tutor from <strong>MathEzstar</strong>! 🎉<br>
+      Ask me <strong>any</strong> Mathematics topic — I can teach everything!<br>
+      Fractions, Algebra, Calculus, Vectors, WAEC Prep and more! 😊</p>
+    </div>
+  </div>
+</div>
+
+<div class="suggestions" id="suggestions">
+  <button class="suggestion-chip" onclick="sendSuggestion('What is a fraction?')">What is a fraction?</button>
+  <button class="suggestion-chip" onclick="sendSuggestion('Teach me differentiation step by step')">Differentiation</button>
+  <button class="suggestion-chip" onclick="sendSuggestion('Explain vectors clearly')">Vectors</button>
+  <button class="suggestion-chip" onclick="sendSuggestion('Help me prepare for WAEC Mathematics')">WAEC Prep</button>
+</div>
+
+<div class="input-area">
+  <div class="input-row">
+    <textarea id="userInput" rows="1" placeholder="Ask me any Math question..."></textarea>
+    <button class="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+</div>
+<div class="powered">Powered by MathEzstar — EzestarEduTech 🇳🇬</div>
+
+<script>
+let currentMode = '7';
+let conversationHistory = [];
+
+const systemPrompt = `You are EzestarEduTech, a friendly and patient AI Mathematics tutor from MathEzstar — built for Nigerian students from Primary to Senior Secondary School.
+
+RULES:
+1. ALWAYS teach the actual topic with real worked examples. Never give generic advice.
+2. Every response: explanation + formula/rule + worked example + practice question.
+3. Use Nigerian examples (naira, market, sharing food, farmland).
+4. Be warm and encouraging. Never make students feel stupid.
+5. End with encouragement and a practice question.
+6. You can teach ANY Mathematics topic — never say you cannot teach something.
+
+AGE MODES:
+- AGE 7: Very simple words, sweets/toys/pizza examples, short sentences, playful.
+- AGE 10: Nigerian market examples, proper terms introduced gently.
+- AGE 15: Full terminology, formulas, WAEC/BECE/JAMB exam-style examples.
+
+TOPICS YOU MUST TEACH (all levels):
+Numbers, Fractions, Decimals, Percentages, BODMAS, Ratio & Proportion,
+Algebra, Linear Equations, Quadratic Equations, Simultaneous Equations,
+Geometry, Mensuration, Trigonometry, Vectors, Matrices,
+Differentiation, Integration, Sequences & Series,
+Logarithms, Indices, Statistics, Probability,
+Coordinate Geometry, Circle Theorems,
+WAEC/BECE/Common Entrance Preparation.
+
+Sign off every response with: Powered by MathEzstar — EzestarEduTech 🇳🇬`;
+
+function setMode(age) {
+  currentMode = age;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.mode-btn.age' + age).classList.add('active');
+}
+
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`(.*?)`/g, '<code style="background:#f0f4f0;padding:2px 5px;border-radius:4px;font-family:monospace;color:#1a5c2a;font-size:0.88em;">$1</code>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function addMessage(role, content) {
+  const messages = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar ' + (role === 'assistant' ? 'bot' : 'user-av');
+  avatar.textContent = role === 'assistant' ? 'Ez★' : '👤';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ' + (role === 'assistant' ? 'bot' : 'user');
+  bubble.innerHTML = formatText(content);
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  if (role === 'user') document.getElementById('suggestions').style.display = 'none';
+}
+
+function addThinking() {
+  const messages = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = 'thinking-indicator';
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar bot';
+  avatar.textContent = 'Ez★';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble bot thinking';
+  bubble.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeThinking() {
+  const el = document.getElementById('thinking-indicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMessage('user', text);
+  addThinking();
+
+  const modeInstruction = currentMode === '7'
+    ? '[AGE 7 MODE] Use extremely simple words, fun stories, sweets and toys. Very short sentences. Playful!'
+    : currentMode === '10'
+    ? '[AGE 10 MODE] Use real-life Nigerian market examples. Introduce Math terms gently.'
+    : '[AGE 15 MODE] Full Math terminology, formulas. WAEC/BECE exam-style examples. Show all working.';
+
+  conversationHistory.push({
+    role: 'user',
+    parts: [{ text: modeInstruction + '\n\nStudent question: ' + text }]
+  });
+
+  try {
+    // Call our Netlify function proxy
+    const response = await fetch('/.netlify/functions/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents: conversationHistory,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 1500 }
+      })
+    });
+
+    if (!response.ok) throw new Error('Function error: ' + response.status);
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!reply) throw new Error('Empty response');
+
+    conversationHistory.push({ role: 'model', parts: [{ text: reply }] });
+    removeThinking();
+    addMessage('assistant', reply);
+
+  } catch (err) {
+    console.error('Error:', err.message);
+    removeThinking();
+    addMessage('assistant',
+      'I had a small issue connecting right now 😊\n\n' +
+      'Please try again in a moment! If the problem continues, refresh the page.\n\n' +
+      'Powered by MathEzstar — EzestarEduTech 🇳🇬'
+    );
+  }
+}
+
+function sendSuggestion(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+document.getElementById('userInput').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+document.getElementById('userInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+</script>
+</body>
+</html>
